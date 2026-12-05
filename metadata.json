@@ -1,0 +1,6 @@
+{
+  "name": "Mobile Simulator Browser",
+  "description": "Cross-platform mobile browser with iPhone-style Liquid Glass viewport, multi-tab management, live search, and Chrome-style controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,44 @@
+name: Cross-Platform Mobile Builds (Android APK / AAB & iOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform (android, ios, or all)
+        required: true
+        default: android
+      profile:
+        description: EAS Build profile (preview for APK, production for AAB/IPA)
+        required: true
+        default: preview
+
+jobs:
+  verify:
+    name: Type-check & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --legacy-peer-deps
+      - run: npm test
+      - run: npm run lint
+
+  eas-build:
+    name: EAS Cloud Build
+    needs: verify
+    if: ${{ secrets.EXPO_TOKEN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm install --legacy-peer-deps
+      - run: eas build --platform ${{ github.event.inputs.platform || 'android' }} --profile ${{ github.event.inputs.profile || 'preview' }} --non-interactive
